@@ -210,6 +210,7 @@ class BrandKitTests(APITestCase):
         film = self.client.get('/api/v1/team/brand/video/genmars-film-vertical-1080x1920.mp4')
         self.assertEqual(film.status_code, status.HTTP_200_OK)
         self.assertEqual(film['Content-Type'], 'video/mp4')
+        self.assertEqual(self.client.get('/api/v1/team/brand/christmas/genmars-logo-christmas.svg').status_code, status.HTTP_200_OK)
 
     def test_clients_and_visitors_cannot(self):
         self.assertEqual(self.client.get('/api/v1/team/brand/logos/genmars-logo.svg').status_code, status.HTTP_401_UNAUTHORIZED)
