@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Icon, LogoMark } from '../components/Icon'
 import { Link } from '../components/Link'
-import { ServiceArt } from '../components/ServiceArt'
 import { ApiError, startGoogleSignIn } from './session'
 import './auth.css'
 
@@ -42,7 +41,7 @@ export function AuthLayout({ title, subtitle, children, footer, social = false }
           </ul>
         </div>
         <div className="au-mock">
-          <ServiceArt slug="custom-software" />
+          <img src="/services/custom-software-dashboard.jpg" alt="" width={1672} height={941} />
           <div className="au-toast">
             <span className="au-toast-icon">
               <Icon name="check" size={14} strokeWidth={2.6} />

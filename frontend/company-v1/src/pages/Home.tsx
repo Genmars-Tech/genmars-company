@@ -1,7 +1,6 @@
 import { ContactSection } from '../components/ContactSection'
 import { Icon } from '../components/Icon'
 import { Link } from '../components/Link'
-import { ServiceArt } from '../components/ServiceArt'
 import { HeroFlow } from '../components/HeroFlow'
 import { HowWeBuild } from '../components/HowWeBuild'
 import { LazyArt } from '../components/art/LazyArt'
@@ -95,7 +94,7 @@ export function Home() {
             <li key={s.slug}>
               <Link to={`/services#${s.slug}`} className="hm-glance-card">
                 <span className="hm-glance-art">
-                  <ServiceArt slug={s.slug} />
+                  <img src={`/services/${s.slug}.jpg`} alt="" width={800} height={600} />
                 </span>
                 <span className="hm-glance-text">
                   <span className="hm-glance-name">{s.title}</span>

@@ -4,7 +4,7 @@ import { Icon } from './Icon'
 import { Link } from './Link'
 import './ServiceCard.css'
 
-// Photos: Pexels (free licence). The details panel opens on hover, keyboard focus or tap.
+// The details panel opens on hover, keyboard focus or tap.
 export function ServiceCard({ service: s }: { service: Service }) {
   const [open, setOpen] = useState(false)
   const panelId = `svc-more-${s.slug}`
@@ -12,7 +12,7 @@ export function ServiceCard({ service: s }: { service: Service }) {
   return (
     <article className={`card svc-card${open ? ' svc-card--open' : ''}`}>
       <div className="svc-media">
-        <img src={`/services/${s.slug}.jpg`} alt="" loading="lazy" width={800} height={500} />
+        <img src={`/services/${s.slug}.jpg`} alt="" loading="lazy" width={800} height={600} />
         <div className="svc-more" id={panelId}>
           <span className="svc-more-label">What’s included</span>
           <ul className="tick">

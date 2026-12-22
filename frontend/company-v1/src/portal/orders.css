@@ -117,7 +117,7 @@
 .od-service {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
   gap: 2px 12px;
   padding: 12px 14px;
   border: 1px solid var(--line);
@@ -152,8 +152,17 @@
   font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
+.od-service-photo {
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+}
 .od-service-text {
-  grid-column: 1 / -1;
+  grid-column: 2 / -1;
   font-size: 13px;
   color: var(--muted);
 }
