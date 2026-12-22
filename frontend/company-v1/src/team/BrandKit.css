@@ -394,6 +394,9 @@
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 16px;
 }
+.bk-videos + .bk-logos {
+  margin-top: 16px;
+}
 .bk-video-frame {
   height: 420px;
   display: grid;

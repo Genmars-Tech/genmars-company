@@ -39,10 +39,18 @@ const social = [
   { name: 'Link preview', file: 'og-image-1200x630', size: '1200 × 630', where: 'Shared links' },
 ]
 
-const videos = [
-  { name: 'Vertical', file: 'genmars-film-vertical-1080x1920', size: '1080 × 1920', where: 'Reels, TikTok, Shorts, WhatsApp status' },
-  { name: 'Square', file: 'genmars-film-square-1080x1080', size: '1080 × 1080', where: 'Instagram, Facebook and LinkedIn posts' },
-  { name: 'Wide', file: 'genmars-film-wide-1920x1080', size: '1920 × 1080', where: 'YouTube, LinkedIn, X, presentations' },
+const shapes = [
+  { name: 'Vertical', suffix: 'vertical-1080x1920', size: '1080 × 1920', where: 'Reels, TikTok, Shorts, WhatsApp status' },
+  { name: 'Square', suffix: 'square-1080x1080', size: '1080 × 1080', where: 'Instagram, Facebook and LinkedIn posts' },
+  { name: 'Wide', suffix: 'wide-1920x1080', size: '1920 × 1080', where: 'YouTube, LinkedIn, X, presentations' },
+]
+
+const christmasLogos = [
+  { name: 'Full logo', file: 'genmars-logo-christmas', bg: 'light', svg: true, use: 'Light backgrounds, email signatures.' },
+  { name: 'Full logo, white', file: 'genmars-logo-christmas-white', bg: 'dark', svg: true, use: 'Dark backgrounds.' },
+  { name: 'Mark', file: 'genmars-mark-christmas', bg: 'light', svg: true, use: 'Small spaces on light backgrounds.' },
+  { name: 'Mark for dark', file: 'genmars-mark-christmas-white', bg: 'dark', svg: true, use: 'Small spaces on dark backgrounds.' },
+  { name: 'Profile picture', file: 'profile-christmas-1080', bg: 'light', svg: false, use: 'All social profiles, 1080 × 1080.' },
 ]
 
 const type = [
@@ -238,22 +246,24 @@ export function BrandKit() {
       </Section>
 
       <Section id="video" title="Videos" intro="Our “Build. Automate. Grow.” film, 33 seconds with sound. Pick the shape that fits where you’re posting. Videos aren’t in the .zip, so download them here.">
-        <div className="bk-videos">
-          {videos.map((v) => (
-            <article key={v.file} className="card bk-social-item">
-              <div className="bk-video-frame">
-                <AuthVideo path={`video/${v.file}.mp4`} poster={`video/${v.file}.jpg`} label={`${v.name} video`} />
+        <VideoGrid base="video/genmars-film" label="film" />
+      </Section>
+
+      <Section id="christmas" title="Christmas" intro="Our thank-you video for clients, partners and friends (17 seconds with sound), and the logo in its Christmas hat. Switch back to the normal logo in January.">
+        <VideoGrid base="christmas/genmars-christmas" label="Christmas video" />
+        <div className="bk-logos">
+          {christmasLogos.map((l) => (
+            <article key={l.file} className="card bk-logo">
+              <div className={`bk-logo-preview bk-bg-${l.bg}`}>
+                <AuthImg path={`christmas/${l.file}.${l.svg ? 'svg' : 'png'}`} alt={`${l.name} with a Christmas hat`} loading="lazy" />
               </div>
-              <div className="bk-social-meta">
-                <span>
-                  <strong>{v.name}</strong>
-                  <span className="muted">
-                    {v.size} · {v.where}
-                  </span>
-                </span>
-                <DownloadLink className="btn btn--sm btn--ghost" path={`video/${v.file}.mp4`}>
-                  Download
-                </DownloadLink>
+              <div className="bk-logo-meta">
+                <h3>{l.name}</h3>
+                <p className="muted">{l.use}</p>
+                <div className="bk-dl">
+                  {l.svg && <DownloadLink path={`christmas/${l.file}.svg`}>SVG</DownloadLink>}
+                  <DownloadLink path={`christmas/${l.file}.png`}>PNG</DownloadLink>
+                </div>
               </div>
             </article>
           ))}
@@ -261,6 +271,34 @@ export function BrandKit() {
       </Section>
     </div>
     </TeamLayout>
+  )
+}
+
+function VideoGrid({ base, label }: { base: string; label: string }) {
+  return (
+    <div className="bk-videos">
+      {shapes.map((v) => {
+        const file = `${base}-${v.suffix}`
+        return (
+          <article key={v.suffix} className="card bk-social-item">
+            <div className="bk-video-frame">
+              <AuthVideo path={`${file}.mp4`} poster={`${file}.jpg`} label={`${v.name} ${label}`} />
+            </div>
+            <div className="bk-social-meta">
+              <span>
+                <strong>{v.name}</strong>
+                <span className="muted">
+                  {v.size} · {v.where}
+                </span>
+              </span>
+              <DownloadLink className="btn btn--sm btn--ghost" path={`${file}.mp4`}>
+                Download
+              </DownloadLink>
+            </div>
+          </article>
+        )
+      })}
+    </div>
   )
 }
 
