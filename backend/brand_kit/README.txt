@@ -5,6 +5,7 @@ logos/    Full logo, stacked logo and mark. SVG (any size, text outlined) and tr
           -white versions are for dark or photo backgrounds; -black for one-colour print.
 social/   Profile pictures, banners and posts sized for LinkedIn, X, Facebook and Instagram,
           plus the 1200x630 link preview image.
+video/    "Build. Automate. Grow." film: vertical, square and wide MP4 with sound (not in the .zip).
 fonts/    Geist, Geist Mono and Instrument Serif (free, SIL Open Font License; see OFL files).
 genmars-brand-guidelines.pdf   How to use all of the above.
 

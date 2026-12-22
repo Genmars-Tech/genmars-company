@@ -56,3 +56,37 @@ export function DownloadLink({ path, className, children }: { path: string; clas
     </button>
   )
 }
+
+// Videos are several megabytes, so nothing is fetched until someone presses play.
+export function AuthVideo({ path, poster, label }: { path: string; poster: string; label: string }) {
+  const [src, setSrc] = useState<string>()
+  const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle')
+
+  useEffect(() => {
+    if (!src) return
+    return () => URL.revokeObjectURL(src)
+  }, [src])
+
+  const play = async () => {
+    setState('loading')
+    try {
+      const res = await authFetch(base + path)
+      if (!res.ok) throw new Error(String(res.status))
+      setSrc(URL.createObjectURL(await res.blob()))
+      setState('idle')
+    } catch {
+      setState('error')
+    }
+  }
+
+  if (src) return <video className="bk-video-media" src={src} controls autoPlay playsInline aria-label={label} />
+
+  return (
+    <button type="button" className="bk-video-play" onClick={play} disabled={state === 'loading'} aria-label={`Play ${label}`}>
+      <AuthImg className="bk-video-media" path={poster} alt="" loading="lazy" />
+      <span className="bk-video-badge" role="status">
+        {state === 'loading' ? 'Loading…' : state === 'error' ? 'Couldn’t load. Try again' : 'Play'}
+      </span>
+    </button>
+  )
+}
