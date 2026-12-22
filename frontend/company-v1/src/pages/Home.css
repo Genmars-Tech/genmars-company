@@ -146,6 +146,13 @@
   background: #0a0f1c;
   overflow: hidden;
 }
+.hm-glance-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
 .hm-glance-text {
   display: flex;
   flex-direction: column;

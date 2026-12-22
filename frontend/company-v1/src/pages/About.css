@@ -48,9 +48,9 @@
   box-shadow: 0 40px 80px -40px rgba(20, 50, 140, 0.45);
 }
 .ab-photo img {
+  display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+  height: auto;
 }
 .ab-story-copy {
   display: flex;

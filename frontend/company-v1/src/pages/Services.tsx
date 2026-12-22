@@ -90,8 +90,17 @@ export function Services() {
       </section>
 
       <section className="wrap sv-list" aria-label="Services">
+        <img
+          className="sv-feature"
+          src="/services/custom-software-integrations.jpg"
+          alt="A business system on a laptop, linked to stock, sales, payroll, client portals, M-Pesa, bank and SMS"
+          loading="lazy"
+          width={1672}
+          height={941}
+        />
         {services.map((s) => (
           <article key={s.slug} id={s.slug} className="sv-row">
+            <img className="sv-photo" src={`/services/${s.slug}.jpg`} alt="" loading="lazy" width={800} height={600} />
             <div className="sv-main">
               <h2>{s.title}</h2>
               <p className="muted">{s.desc}</p>

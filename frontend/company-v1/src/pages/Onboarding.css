@@ -123,6 +123,12 @@
   box-shadow: 0 40px 70px -35px rgba(20, 50, 140, 0.6);
   transform: rotate(-3deg);
 }
+.ob-welcome-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
 
 .ob-form {
   display: flex;

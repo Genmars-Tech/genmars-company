@@ -26,7 +26,7 @@ export function About() {
 
       <section className="wrap ab-story">
         <figure className="ab-photo">
-          <img src="/services/custom-software.jpg" alt="An engineer working on code across two screens in a Nairobi office" />
+          <img src="/services/custom-software-payments.jpg" alt="A Genmars business dashboard on a laptop, next to a phone showing a successful M-Pesa payment" width={1672} height={941} />
         </figure>
         <div className="ab-story-copy">
           <span className="eyebrow">Our story</span>

@@ -3,7 +3,6 @@ import { authFetch, markOnboarded, postJson, ApiError, useSession, type FieldErr
 import { FormMessage } from '../auth/fields'
 import { Icon, LogoMark } from '../components/Icon'
 import { Link } from '../components/Link'
-import { ServiceArt } from '../components/ServiceArt'
 import { budgetRanges, services } from '../data/site'
 import { navigate } from '../router'
 import './Onboarding.css'
@@ -180,7 +179,7 @@ export function Onboarding() {
               </button>
             </div>
             <div className="ob-welcome-art" aria-hidden="true">
-              <ServiceArt slug="custom-software" />
+              <img src="/services/custom-software-payments.jpg" alt="" width={1672} height={941} />
             </div>
           </div>
         )}

@@ -142,6 +142,7 @@ export function NewOrder() {
             {catalogue.map((s) => (
               <label key={s.slug} className="od-service" data-picked={s.slug === picked}>
                 <input type="radio" name="service" value={s.slug} checked={s.slug === picked} onChange={() => setPicked(s.slug)} />
+                <img className="od-service-photo" src={`/services/${s.slug}.jpg`} alt="" width={800} height={600} />
                 <span className="od-service-name">{s.name}</span>
                 <span className="od-service-price">
                   From {kes(s.starting_price)}
