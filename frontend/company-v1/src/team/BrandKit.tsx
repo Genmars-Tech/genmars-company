@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Icon } from '../components/Icon'
 import { TeamLayout } from '../portal/PortalLayout'
-import { AuthImg, DownloadLink } from './brandFiles'
+import { AuthImg, AuthVideo, DownloadLink } from './brandFiles'
 import './BrandKit.css'
 
 const logos = [
@@ -39,6 +39,12 @@ const social = [
   { name: 'Link preview', file: 'og-image-1200x630', size: '1200 × 630', where: 'Shared links' },
 ]
 
+const videos = [
+  { name: 'Vertical', file: 'genmars-film-vertical-1080x1920', size: '1080 × 1920', where: 'Reels, TikTok, Shorts, WhatsApp status' },
+  { name: 'Square', file: 'genmars-film-square-1080x1080', size: '1080 × 1080', where: 'Instagram, Facebook and LinkedIn posts' },
+  { name: 'Wide', file: 'genmars-film-wide-1920x1080', size: '1920 × 1080', where: 'YouTube, LinkedIn, X, presentations' },
+]
+
 const type = [
   { label: 'Display', sample: 'Websites that just work.', css: 'bk-t-display', spec: 'Geist Bold · 36–64px · -4% tracking' },
   { label: 'Heading', sample: 'What we do', css: 'bk-t-h2', spec: 'Geist Bold · 30–46px · -3.5% tracking' },
@@ -51,7 +57,7 @@ const spacing = [4, 8, 12, 16, 24, 32, 48, 64, 96]
 
 export function BrandKit() {
   return (
-    <TeamLayout title="Brand kit" subtitle="Logos, colours, fonts and social images for the team. Not shared on the public site.">
+    <TeamLayout title="Brand kit" subtitle="Logos, colours, fonts, social images and videos for the team. Not shared on the public site.">
     <div className="bk">
       <div className="bk-actions">
         <DownloadLink className="btn" path="genmars-brand-kit.zip">
@@ -223,6 +229,29 @@ export function BrandKit() {
                   </span>
                 </span>
                 <DownloadLink className="btn btn--sm btn--ghost" path={`social/${s.file}.png`}>
+                  Download
+                </DownloadLink>
+              </div>
+            </article>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="video" title="Videos" intro="Our “Build. Automate. Grow.” film, 33 seconds with sound. Pick the shape that fits where you’re posting. Videos aren’t in the .zip, so download them here.">
+        <div className="bk-videos">
+          {videos.map((v) => (
+            <article key={v.file} className="card bk-social-item">
+              <div className="bk-video-frame">
+                <AuthVideo path={`video/${v.file}.mp4`} poster={`video/${v.file}.jpg`} label={`${v.name} video`} />
+              </div>
+              <div className="bk-social-meta">
+                <span>
+                  <strong>{v.name}</strong>
+                  <span className="muted">
+                    {v.size} · {v.where}
+                  </span>
+                </span>
+                <DownloadLink className="btn btn--sm btn--ghost" path={`video/${v.file}.mp4`}>
                   Download
                 </DownloadLink>
               </div>
