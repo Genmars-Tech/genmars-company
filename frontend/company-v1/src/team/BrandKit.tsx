@@ -245,11 +245,11 @@ export function BrandKit() {
         </div>
       </Section>
 
-      <Section id="video" title="Videos" intro="Our “Build. Automate. Grow.” film, 33 seconds with sound. Pick the shape that fits where you’re posting. Videos aren’t in the .zip, so download them here.">
+      <Section id="video" title="Videos" intro="Our “Build. Automate. Grow.” film, 33 seconds with voiceover and music. Pick the shape that fits where you’re posting. Videos aren’t in the .zip, so download them here.">
         <VideoGrid base="video/genmars-film" label="film" />
       </Section>
 
-      <Section id="christmas" title="Christmas" intro="Our thank-you video for clients, partners and friends (17 seconds with sound), and the logo in its Christmas hat. Switch back to the normal logo in January.">
+      <Section id="christmas" title="Christmas" intro="Our thank-you video for clients, partners and friends (17 seconds with voiceover and music), and the logo in its Christmas hat. Switch back to the normal logo in January.">
         <VideoGrid base="christmas/genmars-christmas" label="Christmas video" />
         <div className="bk-logos">
           {christmasLogos.map((l) => (
