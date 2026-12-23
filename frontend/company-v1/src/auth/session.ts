@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { apiFetch } from '../api'
+import { apiFetch, type ApiInit } from '../api'
 
 // The signed-in user's API token lives in localStorage so it survives reloads.
 const TOKEN_KEY = 'genmars.token'
@@ -57,7 +57,7 @@ export function useSession() {
 }
 
 /** Calls the API with the user's token, and signs them out if the server rejects it. */
-export async function authFetch(path: string, init: RequestInit = {}) {
+export async function authFetch(path: string, init: ApiInit = {}) {
   const headers = new Headers(init.headers)
   if (session.token) headers.set('Authorization', `Token ${session.token}`)
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')

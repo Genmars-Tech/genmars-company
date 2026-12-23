@@ -4,6 +4,13 @@ import { authFetch } from '../auth/session'
 // Brand files are served by the API to signed-in staff only, so they're fetched with the
 // user's token and shown or saved from in-memory blobs rather than plain links.
 const base = '/api/v1/team/brand/'
+const fetchBrandFile = (path: string) => authFetch(base + path, { file: true })
+
+function downloadError(status?: number) {
+  if (status === 401 || status === 403) return 'Please sign in again to download this file.'
+  if (status === 404) return 'This file isn’t on the server yet. The backend may need updating.'
+  return 'The download was interrupted. Check your connection and try again.'
+}
 
 export function AuthImg({ path, ...rest }: { path: string } & ImgHTMLAttributes<HTMLImageElement>) {
   const [src, setSrc] = useState<string>()
@@ -11,7 +18,7 @@ export function AuthImg({ path, ...rest }: { path: string } & ImgHTMLAttributes<
   useEffect(() => {
     let url: string | undefined
     let cancelled = false
-    authFetch(base + path)
+    fetchBrandFile(path)
       .then((res) => (res.ok ? res.blob() : null))
       .then((blob) => {
         if (blob && !cancelled) {
@@ -34,9 +41,11 @@ export function DownloadLink({ path, className, children }: { path: string; clas
 
   const download = async () => {
     setBusy(true)
+    let status: number | undefined
     try {
-      const res = await authFetch(`${base}${path}?download=1`)
-      if (!res.ok) throw new Error(String(res.status))
+      const res = await fetchBrandFile(`${path}?download=1`)
+      status = res.status
+      if (!res.ok) throw new Error(String(status))
       const url = URL.createObjectURL(await res.blob())
       const a = document.createElement('a')
       a.href = url
@@ -44,7 +53,7 @@ export function DownloadLink({ path, className, children }: { path: string; clas
       a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch {
-      window.alert('That file couldn’t be downloaded. Please sign in again and retry.')
+      window.alert(downloadError(status))
     } finally {
       setBusy(false)
     }
@@ -52,7 +61,7 @@ export function DownloadLink({ path, className, children }: { path: string; clas
 
   return (
     <button type="button" className={className ?? 'bk-file'} onClick={download} disabled={busy} aria-busy={busy}>
-      {children}
+      {busy && typeof children === 'string' ? 'Downloading…' : children}
     </button>
   )
 }
@@ -70,7 +79,7 @@ export function AuthVideo({ path, poster, label }: { path: string; poster: strin
   const play = async () => {
     setState('loading')
     try {
-      const res = await authFetch(base + path)
+      const res = await fetchBrandFile(path)
       if (!res.ok) throw new Error(String(res.status))
       setSrc(URL.createObjectURL(await res.blob()))
       setState('idle')
