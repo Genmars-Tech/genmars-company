@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Icon } from './Icon'
 import { Link } from './Link'
 import type { HandScene, Stage } from './buildHandScene'
+import { loadChunk } from './art/loadChunk'
 import './HowWeBuild.css'
 
 const steps = [
@@ -44,6 +45,8 @@ export function HowWeBuild() {
   const [preview, setPreview] = useState<Stage | null>(null)
   const [played, setPlayed] = useState(reduced)
   const stage = preview ?? picked
+  const stageRef = useRef<Stage>(stage)
+  const [failed, setFailed] = useState(false)
 
   const stopPlay = useCallback(() => {
     timers.current.forEach(clearTimeout)
@@ -73,12 +76,19 @@ export function HowWeBuild() {
       ([e]) => {
         if (!e.isIntersecting || sceneRef.current) return
         load.disconnect()
-        import('./buildHandScene').then(({ createHandScene }) => {
-          if (cancelled) return
-          sceneRef.current = createHandScene(canvas, { reducedMotion: reduced, coarse })
-          sceneRef.current.setStage(reduced ? 3 : 0)
-          sceneRef.current.setActive(visible && !document.hidden)
-        })
+        loadChunk(() => import('./buildHandScene'))
+          .then(({ createHandScene }) => {
+            if (cancelled) return
+            sceneRef.current = createHandScene(canvas, { reducedMotion: reduced, coarse })
+            // the steps may have moved on while the code was loading
+            sceneRef.current.setStage(stageRef.current)
+            sceneRef.current.setActive(visible && !document.hidden)
+          })
+          .catch((err) => {
+            // show a still picture of the hand rather than an empty box
+            console.error('Hand art failed to start', err)
+            if (!cancelled) setFailed(true)
+          })
       },
       { rootMargin: '400px 0px' },
     )
@@ -120,6 +130,7 @@ export function HowWeBuild() {
   }, [played, play])
 
   useEffect(() => {
+    stageRef.current = stage
     sceneRef.current?.setStage(stage)
   }, [stage])
 
@@ -162,12 +173,18 @@ export function HowWeBuild() {
           </Link>
         </div>
 
-        <div className="hwb-stage" ref={wrapRef}>
+        <div className={failed ? 'hwb-stage hwb-stage--still' : 'hwb-stage'} ref={wrapRef}>
           <canvas ref={canvasRef} className="hwb-canvas" aria-hidden="true" />
           <div className="hwb-caption">
             <span className="hwb-caption-n">0{stage + 1}</span>
-            <span>{stage === 3 && coarse ? 'Live. Touch it to look around.' : captions[stage]}</span>
-            {stage === 3 && !reduced && (
+            <span>
+              {stage === 3 && failed
+                ? 'Live, and we keep looking after it.'
+                : stage === 3 && coarse
+                  ? 'Live. Touch it to look around.'
+                  : captions[stage]}
+            </span>
+            {stage === 3 && !reduced && !failed && (
               <button type="button" className="hwb-replay" onClick={play}>
                 Build it again
               </button>
