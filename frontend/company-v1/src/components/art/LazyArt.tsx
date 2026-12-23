@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { ArtOptions, ArtScene } from './core'
+import { loadChunk } from './loadChunk'
 
 type Loader = () => Promise<{ create: (canvas: HTMLCanvasElement, opts: ArtOptions) => ArtScene }>
 
@@ -27,11 +28,13 @@ export function LazyArt({ load, className, followSection }: { load: Loader; clas
       ([e]) => {
         if (!e.isIntersecting || scene) return
         near.disconnect()
-        load().then(({ create }) => {
-          if (cancelled) return
-          scene = create(canvas, opts)
-          sync()
-        })
+        loadChunk(load)
+          .then(({ create }) => {
+            if (cancelled) return
+            scene = create(canvas, opts)
+            sync()
+          })
+          .catch((err) => console.error('Art failed to start', err))
       },
       { rootMargin: '400px 0px' },
     )

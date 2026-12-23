@@ -169,3 +169,8 @@
     transition: none;
   }
 }
+
+/* if the drawing code can't start, show a still of the finished hand */
+.hwb-stage--still {
+  background: #eceff4 url('/art/hand-still.webp') center / cover no-repeat;
+}
