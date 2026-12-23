@@ -1,0 +1,18 @@
+.xb {
+  background: #0b1530;
+  color: #dfe6f7;
+  font-size: 14.5px;
+  line-height: 1.4;
+  text-align: center;
+}
+.xb p {
+  margin: 0 auto;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  text-wrap: balance;
+}
+.xb .serif {
+  font-size: 20px;
+  line-height: 1;
+  color: #fff;
+}

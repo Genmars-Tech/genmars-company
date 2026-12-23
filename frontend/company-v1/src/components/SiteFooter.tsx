@@ -1,4 +1,5 @@
 import { company, CONTACT_EMAIL, services } from '../data/site'
+import { isChristmas } from '../season'
 import { Icon, LogoMark } from './Icon'
 import { Link } from './Link'
 import './SiteFooter.css'
@@ -22,7 +23,7 @@ export function SiteFooter() {
             <span className="sf-tech">TECH</span>
           </span>
         </div>
-        <p className="sf-slogan">Build smarter. Grow faster.</p>
+        <p className="sf-slogan">{isChristmas ? <span className="serif">Merry Christmas</span> : 'Build smarter. Grow faster.'}</p>
         <ul className="sf-values">
           {values.map((v) => (
             <li key={v.label}>

@@ -67,6 +67,10 @@
   font-weight: 500;
   color: var(--white);
 }
+.sf-slogan .serif {
+  font-size: 28px;
+  line-height: 1.1;
+}
 .sf-values {
   flex: 1;
   list-style: none;

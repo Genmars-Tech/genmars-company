@@ -1,3 +1,4 @@
+import { isChristmas } from '../season'
 import type { IconName } from '../data/site'
 import type { ReactNode } from 'react'
 
@@ -143,6 +144,7 @@ export function LogoMark({ size = 34, label }: { size?: number; label?: string }
       width={size}
       height={size}
       viewBox="0 0 32 32"
+      overflow="visible"
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
@@ -156,6 +158,24 @@ export function LogoMark({ size = 34, label }: { size?: number; label?: string }
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      {isChristmas && <ChristmasHat />}
     </svg>
+  )
+}
+
+// Sits outside the mark's box (overflow is visible), so the logo keeps its size and position.
+function ChristmasHat() {
+  return (
+    <g transform="translate(9.6 1.6) rotate(-15.5) scale(.94)">
+      <path
+        d="M9.6 -1C9.4 -9.5 4.5 -16.6 -3 -17C-9.6 -17.3 -14.4 -12.4 -15.9 -5.2C-13.4 -8.6 -10.6 -9.2 -9.2 -6.4L-9.6 -1Z"
+        fill="#D62839"
+      />
+      <path d="M-9.2 -6.4C-8.4 -9.6 -6.2 -11.6 -3.2 -12.2" fill="none" stroke="#A81C2C" strokeWidth=".9" strokeLinecap="round" />
+      <g fill="#FFFFFF" stroke="#CBD6EE" strokeWidth=".5">
+        <circle cx="-15.9" cy="-3.4" r="3.1" />
+        <rect x="-11.4" y="-2.7" width="22.8" height="5.6" rx="2.8" />
+      </g>
+    </g>
   )
 }

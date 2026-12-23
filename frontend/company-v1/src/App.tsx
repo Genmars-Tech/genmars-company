@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { ChristmasBar } from './components/ChristmasBar'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
 import { Home } from './pages/Home'
@@ -16,6 +17,7 @@ import { Team } from './team'
 import { ForgotPasswordPage, GoogleReturnPage, LoginPage, ResetPasswordPage, SignUpPage } from './auth/pages'
 import { navigate, usePathname } from './router'
 import { setSearchTags } from './seo'
+import { isChristmas } from './season'
 
 // canonical: the one address search engines should use for this page.
 // Pages without one (sign-in, account set-up, team, portal) are kept out of search.
@@ -97,6 +99,7 @@ function App() {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
+      {isChristmas && <ChristmasBar />}
       <SiteHeader />
       <main id="main">
         <Page />
