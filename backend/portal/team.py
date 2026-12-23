@@ -1,9 +1,13 @@
 """Staff-only API for the team dashboard: every client, project, invoice and message."""
 
+import mimetypes
+import re
 from datetime import timedelta
 
 from django.conf import settings
-from django.http import FileResponse, Http404
+from django.core import signing
+from django.http import FileResponse, Http404, HttpResponse, StreamingHttpResponse
+from django.urls import reverse
 from django.contrib.auth import get_user_model
 from django.core.mail import send_mail
 from django.db.models import Count, F, Q
@@ -244,17 +248,87 @@ class TeamFinanceView(APIView):
 BRAND_KIT_DIR = (settings.BASE_DIR / 'brand_kit').resolve()
 
 
+BRAND_LINK_SALT = 'brand-stream'
+BRAND_LINK_SECONDS = 60 * 60
+
+
+def brand_file(path):
+    target = (BRAND_KIT_DIR / path).resolve()
+    # refuse anything outside the brand kit folder, e.g. ../ tricks
+    if BRAND_KIT_DIR not in target.parents or not target.is_file():
+        raise Http404
+    return target
+
+
 class TeamBrandFileView(APIView):
     """Brand kit files (logos, social images, fonts, guidelines) for the team only."""
 
     permission_classes = [Staff]
 
     def get(self, request, path):
-        target = (BRAND_KIT_DIR / path).resolve()
-        # refuse anything outside the brand kit folder, e.g. ../ tricks
-        if BRAND_KIT_DIR not in target.parents or not target.is_file():
-            raise Http404
+        target = brand_file(path)
         return FileResponse(open(target, 'rb'), as_attachment=request.query_params.get('download') == '1', filename=target.name)
+
+
+class TeamBrandLinkView(APIView):
+    """A one-hour link a <video> tag can stream from, since it can't send the user's token."""
+
+    permission_classes = [Staff]
+
+    def get(self, request, path):
+        brand_file(path)
+        token = signing.dumps({'path': path, 'user': request.user.pk}, salt=BRAND_LINK_SALT)
+        return Response({'url': reverse('team-brand-stream', args=[token])})
+
+
+class BrandStreamView(APIView):
+    """Plays a brand kit file from a signed link, in parts, so videos start before they've fully arrived."""
+
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request, token):
+        try:
+            link = signing.loads(token, salt=BRAND_LINK_SALT, max_age=BRAND_LINK_SECONDS)
+        except signing.BadSignature:
+            raise Http404
+        if not User.objects.filter(pk=link['user'], is_active=True, is_staff=True).exists():
+            raise Http404
+        response = ranged_file(brand_file(link['path']), request.headers.get('Range', ''))
+        response['Cache-Control'] = f'private, max-age={BRAND_LINK_SECONDS}'
+        return response
+
+
+def ranged_file(target, range_header):
+    """The whole file, or just the bytes a single Range header asks for (Django has no built-in support)."""
+    size = target.stat().st_size
+    match = re.fullmatch(r'bytes=(\d*)-(\d*)', range_header.strip())
+    if not match or match.groups() == ('', ''):
+        response = FileResponse(open(target, 'rb'))
+        response['Accept-Ranges'] = 'bytes'
+        return response
+
+    first, last = match.groups()
+    if first:
+        start, end = int(first), min(int(last), size - 1) if last else size - 1
+    else:  # "-500" means the last 500 bytes
+        start, end = max(size - int(last), 0), size - 1
+    if start > end:
+        return HttpResponse(status=416, headers={'Content-Range': f'bytes */{size}'})
+
+    def chunks():
+        with open(target, 'rb') as f:
+            f.seek(start)
+            left = end - start + 1
+            while left and (data := f.read(min(left, 64 * 1024))):
+                left -= len(data)
+                yield data
+
+    return StreamingHttpResponse(chunks(), status=206, content_type=mimetypes.guess_type(target.name)[0] or 'application/octet-stream', headers={
+        'Accept-Ranges': 'bytes',
+        'Content-Range': f'bytes {start}-{end}/{size}',
+        'Content-Length': str(end - start + 1),
+    })
 
 
 class TeamThreadsView(APIView):

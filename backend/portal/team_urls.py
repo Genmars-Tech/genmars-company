@@ -4,7 +4,7 @@ from .hub import HubView
 from .orders import TeamOrderViewSet, TeamServiceViewSet
 from .team import (
     TeamClientViewSet, TeamInvoiceViewSet, TeamLinkViewSet, TeamMessageViewSet, TeamMilestoneViewSet,
-    TeamBrandFileView, TeamFinanceView, TeamProjectViewSet, TeamSummaryView, TeamThreadsView,
+    BrandStreamView, TeamBrandFileView, TeamBrandLinkView, TeamFinanceView, TeamProjectViewSet, TeamSummaryView, TeamThreadsView,
 )
 
 from .workspace import (
@@ -31,6 +31,8 @@ urlpatterns = [
     path("threads/", TeamThreadsView.as_view(), name='team-threads'),
     path("finance/", TeamFinanceView.as_view(), name='team-finance'),
     path("brand/<path:path>", TeamBrandFileView.as_view(), name='team-brand-file'),
+    path("brand-link/<path:path>", TeamBrandLinkView.as_view(), name='team-brand-link'),
+    path("brand-stream/<str:token>/", BrandStreamView.as_view(), name='team-brand-stream'),
     path("hub/", HubView.as_view(), name='team-hub'),
     path("today/", TodayView.as_view(), name='team-today'),
     path("search/", SearchView.as_view(), name='team-search'),
