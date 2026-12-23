@@ -12,17 +12,32 @@ export const API_SERVERS: string[] = import.meta.env.VITE_API_URLS
 // The primary should answer fast; give the standby a little longer.
 const PRIMARY_TIMEOUT_MS = 8_000
 const BACKUP_TIMEOUT_MS = 20_000
+// Files can take a while to start when several are requested at once.
+const FILE_START_TIMEOUT_MS = 30_000
 
-export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+/** `file: true` limits only the wait for the download to start, not how long it takes. */
+export type ApiInit = RequestInit & { file?: boolean }
+
+async function fetchFile(url: string, init: RequestInit) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), FILE_START_TIMEOUT_MS)
+  try {
+    return await fetch(url, { ...init, signal: controller.signal })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+export async function apiFetch(path: string, { file, ...init }: ApiInit = {}): Promise<Response> {
   let lastError: unknown = new Error('No API servers configured')
 
   for (const [i, base] of API_SERVERS.entries()) {
     const isLast = i === API_SERVERS.length - 1
     try {
-      const res = await fetch(`${base}${path}`, {
-        ...init,
-        signal: AbortSignal.timeout(i === 0 ? PRIMARY_TIMEOUT_MS : BACKUP_TIMEOUT_MS),
-      })
+      const url = `${base}${path}`
+      const res = file
+        ? await fetchFile(url, init)
+        : await fetch(url, { ...init, signal: AbortSignal.timeout(i === 0 ? PRIMARY_TIMEOUT_MS : BACKUP_TIMEOUT_MS) })
       // 5xx means the server is unhealthy: try the next one if there is one.
       if (res.status >= 500 && !isLast) {
         lastError = new Error(`${base} answered ${res.status}`)

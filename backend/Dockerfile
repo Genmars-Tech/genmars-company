@@ -21,5 +21,6 @@ USER genmars
 
 EXPOSE 8000
 
-# Apply any new migrations, then serve.
-CMD ["sh", "-c", "python manage.py migrate --no-input && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60 --access-logfile -"]
+# Apply any new migrations, then serve. Threads keep a worker alive while it sends a large file over a
+# slow connection; without them gunicorn kills the download at --timeout.
+CMD ["sh", "-c", "python manage.py migrate --no-input && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --threads 4 --timeout 60 --access-logfile -"]
