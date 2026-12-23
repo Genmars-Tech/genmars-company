@@ -23,7 +23,7 @@ export function SiteFooter() {
             <span className="sf-tech">TECH</span>
           </span>
         </div>
-        <p className="sf-slogan">{isChristmas ? <span className="serif">Merry Christmas</span> : 'Build smarter. Grow faster.'}</p>
+        <p className="sf-slogan">{isChristmas ? <span className="serif">Merry Christmas</span> : 'Build. Automate. Grow.'}</p>
         <ul className="sf-values">
           {values.map((v) => (
             <li key={v.label}>
