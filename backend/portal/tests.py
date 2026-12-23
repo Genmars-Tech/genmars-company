@@ -212,6 +212,35 @@ class BrandKitTests(APITestCase):
         self.assertEqual(film['Content-Type'], 'video/mp4')
         self.assertEqual(self.client.get('/api/v1/team/brand/christmas/genmars-logo-christmas.svg').status_code, status.HTTP_200_OK)
 
+    def test_videos_stream_in_parts_from_a_signed_link(self):
+        path = 'christmas/genmars-christmas-square-1080x1080.mp4'
+        self.client.force_authenticate(self.staff)
+        url = self.client.get(f'/api/v1/team/brand-link/{path}').data['url']
+        self.client.force_authenticate(None)  # a <video> tag sends no token
+        whole = b''.join(self.client.get(url).streaming_content)
+
+        for header, expected in [('bytes=0-99', whole[:100]), ('bytes=100-', whole[100:]), ('bytes=-50', whole[-50:])]:
+            part = self.client.get(url, headers={'Range': header})
+            self.assertEqual(part.status_code, status.HTTP_206_PARTIAL_CONTENT)
+            self.assertEqual(part['Content-Type'], 'video/mp4')
+            self.assertEqual(int(part['Content-Length']), len(expected))
+            self.assertEqual(b''.join(part.streaming_content), expected)
+        self.assertEqual(self.client.get(url, headers={'Range': f'bytes={len(whole)}-'}).status_code, 416)
+
+        # tampered links, and links of people who left the team, stop working
+        self.assertEqual(self.client.get(url.rstrip('/') + 'x/').status_code, status.HTTP_404_NOT_FOUND)
+        self.staff.is_staff = False
+        self.staff.save()
+        self.assertEqual(self.client.get(url).status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_stream_links_are_staff_only(self):
+        url = '/api/v1/team/brand-link/logos/genmars-logo.svg'
+        self.assertEqual(self.client.get(url).status_code, status.HTTP_401_UNAUTHORIZED)
+        self.client.force_authenticate(self.client_user)
+        self.assertEqual(self.client.get(url).status_code, status.HTTP_403_FORBIDDEN)
+        self.client.force_authenticate(self.staff)
+        self.assertEqual(self.client.get('/api/v1/team/brand-link/..%2F.env').status_code, status.HTTP_404_NOT_FOUND)
+
     def test_clients_and_visitors_cannot(self):
         self.assertEqual(self.client.get('/api/v1/team/brand/logos/genmars-logo.svg').status_code, status.HTTP_401_UNAUTHORIZED)
         self.client.force_authenticate(self.client_user)
